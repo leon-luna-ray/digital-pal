@@ -1,11 +1,28 @@
-@import url('https://fonts.googleapis.com/css2?family=Orbitron&display=swap');
-
 body.dark-mode {
   background-color: #333;
   color: #fff;
 }
+.dark-mode-btn {
+  padding: 0;
+  border: 0;
+}
 .dark-mode-btn:hover {
   cursor: pointer;
+}
+.dark-mode-btn:focus-visible,
+.command-btn:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+.dark-mode-btn:focus-visible {
+  outline-width: 2px;
+  outline-offset: -2px;
+}
+body.dark-mode .command-btn:focus-visible {
+  outline-color: #fff;
+}
+body:not(.dark-mode) .command-btn:focus-visible {
+  outline-color: #212529;
 }
 
 .digital-pal-title {
