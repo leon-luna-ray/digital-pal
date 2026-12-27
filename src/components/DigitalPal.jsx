@@ -1,9 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Container, Button, Col, Row } from 'react-bootstrap';
 import DarkModeBtn from './DarkModeBtn';
 
 const DigitalPal = () => {
-  const [age, setAge] = useState(0);
   const [icon, setIcon] = useState('');
   const [digitalPal, setDigitalPal] = useState('👾');
   const [message, setMessage] = useState('');
@@ -11,75 +10,55 @@ const DigitalPal = () => {
   const [isHungry, setIsHungry] = useState(false);
   const [isOutside, setIsOutside] = useState(false);
   const [isSleepy, setIsSleepy] = useState(false);
-  const [houseCondition, setHouseCondition] = useState(100);
-  // Each method will change the state and display a message for 3 seconds
+  const resetTimer = useRef(null);
 
-  const reset = () => {
-    setTimeout(() => {
+  useEffect(() => () => clearTimeout(resetTimer.current), []);
+
+  // Show an icon and message for 2 seconds, replacing any that are still up
+  const respond = (newIcon, newMessage, pal = '👾') => {
+    clearTimeout(resetTimer.current);
+    setIcon(newIcon);
+    setDigitalPal(pal);
+    setMessage(newMessage);
+    resetTimer.current = setTimeout(() => {
       setIcon('');
       setDigitalPal('👾');
       setMessage('');
     }, 2000);
   };
 
+  const refuse = (newMessage) => respond('🚫', newMessage, '');
+
   const feed = () => {
-    if (isHungry) {
-      setIcon('🍒');
-      setMessage('Mmmmm! That was yummy!');
-      setIsHungry(false);
-      reset();
-    } else {
-      setIcon('🚫');
-      setDigitalPal('');
-      setMessage("No thanks! I'm full");
-      setIsHungry(true);
-      reset();
-    }
+    if (!isHungry) return refuse("No thanks! I'm full");
+    respond('🍒', 'Mmmmm! That was yummy!');
+    setIsHungry(false);
   };
+
   const play = () => {
-    if (isBored) {
-      setIcon('🎾');
-      setMessage("yay! Let's play!");
-      setIsBored(false);
-      setIsHungry(true);
-      reset();
-    } else {
-      setIcon('🚫');
-      setDigitalPal('');
-      setMessage("I don't wanna!");
-      setIsBored(true);
-      reset();
-    }
+    if (!isBored) return refuse("I don't wanna!");
+    respond('🎾', "yay! Let's play!");
+    setIsBored(false);
+    setIsHungry(true);
   };
 
   const sleep = () => {
-    if (isSleepy) {
-      setIcon('🌙');
-      setMessage('Nite nite ...zzzzz');
-      setIsSleepy(false);
-      setIsHungry(true);
-      reset();
-    } else {
-      setIcon('🚫');
-      setDigitalPal('');
-      setMessage("I'm not tired!");
-      reset();
-    }
+    if (!isSleepy) return refuse("I'm not tired!");
+    respond('🌙', 'Nite nite ...zzzzz');
+    setIsSleepy(false);
+    setIsHungry(true);
+    setIsBored(true);
   };
 
   const goInside = () => {
-    setIcon('🏡');
-    setMessage("Okay I'm tired...");
+    respond('🏡', "Okay I'm tired...");
     setIsSleepy(true);
     setIsOutside(false);
-    reset();
   };
 
   const goOutside = () => {
-    setIcon('☀️');
-    setMessage('Yay! I wanna play outside!');
+    respond('☀️', 'Yay! I wanna play outside!');
     setIsOutside(true);
-    reset();
   };
 
   const commands = [
@@ -110,21 +89,28 @@ const DigitalPal = () => {
   return (
     <Container>
       <Row>
-        <nav className='d-flex justify-content-end'>
+        <header className='d-flex justify-content-end'>
           <DarkModeBtn />
-        </nav>
+        </header>
       </Row>
       <main className='text-center'>
         <h1 className='digital-pal-title'>Digital Pal</h1>
         <Row className='controls'>{commandBtns}</Row>
-        <span id='action-icon' className='icon'>
+        <span id='action-icon' className='icon' aria-hidden='true'>
           {icon}
         </span>
-        <span id='digital-pal' className='icon'>
+        <span
+          id='digital-pal'
+          className='icon'
+          role={digitalPal ? 'img' : undefined}
+          aria-label={digitalPal ? 'Your digital pal' : undefined}
+        >
           {digitalPal}
         </span>
         <br />
-        <h2>{message}</h2>
+        <p className='h2' role='status'>
+          {message}
+        </p>
       </main>
     </Container>
   );

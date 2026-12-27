@@ -5,16 +5,18 @@ const DarkModeBtn = () => {
   const [darkMode, setDarkMode] = useDarkMode();
 
   return (
-    <div
+    <button
+      type='button'
       className='dark-mode-btn'
-      onClick={() => setDarkMode((prevDarkMode) => !prevDarkMode)}
+      aria-label={darkMode ? 'Light mode' : 'Dark mode'}
+      onClick={() => setDarkMode(!darkMode)}
       style={{
         background: darkMode ? '#333' : '#fff',
         color: darkMode ? 'white' : 'black',
       }}
     >
       {darkMode ? 'Light ⬜️' : 'Dark ⬛️'}
-    </div>
+    </button>
   );
 };
 
